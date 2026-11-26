@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trợ lý G215 ngoại tuyến</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="offline-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Trợ lý G215 ngoại tuyến</h1>
+      <p>Giai đoạn 00 · Kiểm thử nhập và đọc log giả lập UTF-8</p>
+      <button id="clear-session" type="button">Xóa phiên</button>
+    </header>
+
+    <section aria-labelledby="import-title">
+      <h2 id="import-title">Nhập tệp</h2>
+      <label for="files">Chọn một hoặc nhiều tệp giả lập</label>
+      <input id="files" type="file" multiple autocomplete="off" aria-describedby="limits">
+      <p id="limits" class="hint"></p>
+      <div id="import-progress" hidden>
+        <label for="progress">Tiến độ nhập</label>
+        <progress id="progress" max="1" value="0"></progress>
+        <span id="percent">0%</span>
+        <button id="cancel-import" type="button">Hủy nhập</button>
+      </div>
+      <p id="import-status" role="status"></p>
+    </section>
+
+    <section aria-labelledby="dataset-title">
+      <h2 id="dataset-title">Bộ dữ liệu đang dùng</h2>
+      <p id="dataset-status">Chưa có bộ dữ liệu.</p>
+      <ul id="dataset-files" hidden></ul>
+    </section>
+
+    <section aria-labelledby="lookup-title">
+      <h2 id="lookup-title">Đọc dòng gốc</h2>
+      <form id="lookup" autocomplete="off">
+        <fieldset id="lookup-fields" disabled>
+          <div class="fields">
+            <div>
+              <label for="lookup-file">Tệp</label>
+              <select id="lookup-file" required></select>
+            </div>
+            <div>
+              <label for="lookup-line">Số dòng</label>
+              <input id="lookup-line" type="number" min="1" step="1" required>
+            </div>
+          </div>
+          <button type="submit">Đọc dòng</button>
+        </fieldset>
+        <button id="cancel-lookup" type="button" hidden>Hủy tra cứu</button>
+      </form>
+      <p id="lookup-status" role="status"></p>
+      <div id="evidence" hidden>
+        <p id="evidence-location"></p>
+        <pre id="evidence-text"></pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

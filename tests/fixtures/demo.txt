@@ -1,0 +1,6 @@
+2026-01-01 09:00:00 [TRACE-A] SCREEN DEMO_SCREEN_01
+2026-01-01 09:00:01 [TRACE-B] SCREEN DEMO_SCREEN_02
+2026-01-01 09:00:02 [TRACE-A] SQL UPDATE DEMO_T1
+  SET DEMO_COL_A = 2 WHERE DEMO_ID = 9
+2026-01-01 09:00:03 [TRACE-B] Ghi chú: 日本語 và tiếng Việt
+<img src="https://example.invalid/g215-test" onerror="alert(1)">
