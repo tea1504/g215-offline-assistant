@@ -240,7 +240,7 @@ window.addEventListener("unhandledrejection", event => reportFailure(event.reaso
     assert(fileList.children.length === 128 && fileList.firstElementChild.textContent.endsWith("540.000 dòng"),
       "Dataset list is incomplete or line count is not formatted correctly");
     const heightLimit = 12 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    assert(fileList.clientHeight <= heightLimit && fileList.scrollHeight > fileList.clientHeight &&
+    assert(fileList.offsetHeight <= heightLimit && fileList.scrollHeight > fileList.clientHeight &&
       getComputedStyle(fileList).overflowY === "auto", "The list should scroll within 12rem");
     assert(fileList.tabIndex === 0, "The scrollable file list is not in the tab order");
     metrics.datasetFilesHeightPx = fileList.clientHeight;
@@ -254,6 +254,10 @@ window.addEventListener("unhandledrejection", event => reportFailure(event.reaso
     metrics.maxSampledJsHeapIncrease = maxJsHeap === null ? null : maxJsHeap - initialJsHeap;
     cases.push("96 MiB, 128 files and 1,000,000 lines import responsively with exact byte ranges");
 
+    // Cuộn bộ hiện tại trước khi kiểm tra hủy nhập và thay bộ dữ liệu.
+    fileList.scrollTop = 1500;
+    const viTriCuonTruocKhiNhap = fileList.scrollTop;
+    assert(viTriCuonTruocKhiNhap > 0, "Chưa cuộn được danh sách của bộ hiện tại");
     const pendingImport = holdSlice(largeA, "buildDataset");
     selectFiles("directory", [largeA]);
     await waitFor(pendingImport.started, "Import read was not held");
@@ -268,6 +272,7 @@ window.addEventListener("unhandledrejection", event => reportFailure(event.reaso
     assert(slicesBeforeCancel === 1 && pendingImport.calls() === slicesBeforeCancel, "Import continued slicing after cancellation");
     assert(state().includes("Phiên bản 4") && el("import-status").textContent.includes("Đã hủy"),
       "Canceled import published data or changed its status");
+    assert(fileList.scrollTop === viTriCuonTruocKhiNhap, "Hủy nhập làm đổi vị trí cuộn của bộ đang dùng");
     cases.push("Cancel import restores focus and schedules no more slices");
 
     let pendingLookup = holdSlice(largeA, "readLine");
@@ -281,8 +286,12 @@ window.addEventListener("unhandledrejection", event => reportFailure(event.reaso
     pendingLookup = holdSlice(largeA, "readLine");
     lookup(1);
     await waitFor(pendingLookup.started, "Old lookup was not held");
-    choose(short);
-    await waitFor(() => state().includes("Phiên bản 5"), "Replacement failed");
+    // Giữ bộ mới đủ dài để kiểm tra thao tác đặt lại vị trí cuộn.
+    const cacTepRongCuaBoMoi = Array.from({ length: 127 }, (_, index) => new File([], `tep-rong-${index}.txt`));
+    choose(short, ...cacTepRongCuaBoMoi);
+    await waitFor(() => state().includes("Phiên bản 5 · 128 tệp"), "Replacement failed");
+    assert(fileList.scrollHeight > fileList.clientHeight, "Danh sách mới phải đủ dài để cuộn");
+    assert(fileList.scrollTop === 0, "Danh sách mới chưa cuộn về mục #1");
     await showLine(1, "mới\n", "[0, 6)");
     await pendingLookup.finish();
     assert(el("evidence-text").textContent === "mới\n", "Stale lookup overwrote the new result");

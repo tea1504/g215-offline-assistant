@@ -8,7 +8,7 @@ Mở `index.html` trực tiếp trong Microsoft Edge bằng Ctrl+O. Trong **Nh�
 
 Dùng **Chọn thư mục chứa tệp giả lập** để nhập mọi tệp trình duyệt cung cấp trong thư mục và các thư mục con, bất kể phần mở rộng. Tất cả tệp phải hợp lệ theo UTF-8 và đáp ứng các giới hạn bên dưới. Khi chọn thư mục, ứng dụng gán `#1`, `#2`, … theo thứ tự tăng dần của `webkitRelativePath`, có phân biệt hoa thường và độc lập với ngôn ngữ của máy. Nhãn hiển thị đường dẫn tương đối, chẳng hạn `#1 Core/demo.txt`. Khi chọn tệp lẻ, ứng dụng giữ thứ tự trình duyệt trả về và dùng nhãn dạng `#1 demo.txt`.
 
-Danh sách tệp cao tối đa `12rem` và có thể cuộn bằng bàn phím sau khi nhấn Tab đến danh sách. Tổng số dòng và số dòng từng tệp hiển thị theo `vi-VN`, ví dụ `1.000.000 dòng`. Tọa độ byte trong bằng chứng dùng số nguyên không có dấu phân cách hàng nghìn.
+Danh sách tệp cao tối đa `12rem`. Viền và nền giúp nhận ra vùng cuộn khi thanh cuộn tự ẩn. Nhấn Tab đến danh sách để cuộn bằng bàn phím. Sau khi nhập thành công bộ mới, danh sách cuộn về mục #1. Tổng số dòng và số dòng từng tệp hiển thị theo `vi-VN`, ví dụ `1.000.000 dòng`. Tọa độ byte trong bằng chứng dùng số nguyên không có dấu phân cách hàng nghìn.
 
 | Thao tác | Hành vi |
 |---|---|
@@ -48,7 +48,7 @@ Xem [bảng số đo trong báo cáo bước 00](docs/bao-cao-buoc-00.md#phép-�
 
 ## Kiểm thử
 
-Chạy `node tests/run-edge.cjs` với Node.js và Edge trên Windows. Có thể truyền đường dẫn Edge làm đối số nếu Edge được cài ở vị trí khác. Trình kiểm thử dùng bản sao tạm của gói, một cấu hình Edge riêng, tắt tiện ích mở rộng và dùng proxy loopback không phục vụ yêu cầu ra ngoài. Khi có lỗi hoặc hết thời gian chờ, trình kiểm thử in thông báo cùng các dòng console Edge đã ghi nhận.
+Chạy `node tests/run-edge.cjs` với Node.js và Edge trên Windows. Có thể truyền đường dẫn Edge làm đối số nếu Edge được cài ở vị trí khác. Trình kiểm thử dùng bản sao tạm của gói, một cấu hình Edge riêng, tắt tiện ích mở rộng (kể cả tiện ích thành phần có trang chạy nền) và dùng proxy loopback không phục vụ yêu cầu ra ngoài. Khi có lỗi hoặc hết thời gian chờ, trình kiểm thử in thông báo cùng các dòng console Edge đã ghi nhận.
 
 Bộ kiểm thử gồm 15 ca. Các ca đối chiếu vị trí byte, UTF-8 ở biên khối, LF/CRLF, năm giới hạn nhập, thứ tự đường dẫn thư mục, phản hồi khi chọn 0 tệp, bộ toàn tệp rỗng, tiêu điểm sau hủy, nhập chồng, tra cứu đồng thời, CSP và dọn phiên khi xóa hoặc phát `pagehide`. Ca tải lớn kiểm tra cả vùng cuộn danh sách trên 128 tệp giả lập với tổng dung lượng 96 MiB và 1.000.000 dòng. Tệp lớn nhất có 32 MiB, 540.000 dòng và chứa một dòng 64 KiB.
 

@@ -86,6 +86,8 @@ function showDataset() {
   }
   fileSelect.selectedIndex = files.findIndex(file => file.lineCount > 0);
   datasetFiles.hidden = files.length === 0;
+  // Sau khi nhập thành công bộ mới, danh sách cuộn về mục #1.
+  datasetFiles.scrollTop = 0;
   updateLineInput();
 }
 

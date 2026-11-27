@@ -28,6 +28,8 @@ async function main() {
 
     const child = spawn(browser, [
       "--headless", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-extensions",
+      // Tắt cả tiện ích thành phần có trang chạy nền để giảm log ngoài bài kiểm thử.
+      "--disable-component-extensions-with-background-pages",
       "--proxy-server=http://127.0.0.1:9",
       "--enable-logging=stderr", "--enable-precise-memory-info",
       `--user-data-dir=${path.join(temp, "profile")}`,

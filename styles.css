@@ -118,6 +118,11 @@ li, #evidence-location {
 }
 
 #dataset-files {
+  /* Viền và nền giúp nhận ra vùng cuộn khi thanh cuộn tự ẩn. */
+  background: #f0f4f1;
+  border: 1px solid #9cafaa;
+  border-radius: .35rem;
+  box-sizing: border-box;
   max-height: 12rem;
   overflow: auto;
 }
