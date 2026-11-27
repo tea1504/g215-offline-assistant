@@ -1,7 +1,6 @@
 "use strict";
 
 const { spawn } = require("node:child_process");
-const { once } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -28,7 +27,7 @@ async function main() {
     fs.writeFileSync(path.join(temp, "browser-cases.js"), `globalThis.g215Fixture = ${JSON.stringify(fixture)};\n${cases}`);
 
     const child = spawn(browser, [
-      "--headless", "--disable-gpu", "--no-first-run", "--disable-background-networking",
+      "--headless", "--disable-gpu", "--no-first-run", "--disable-background-networking", "--disable-extensions",
       "--proxy-server=http://127.0.0.1:9",
       "--enable-logging=stderr", "--enable-precise-memory-info",
       `--user-data-dir=${path.join(temp, "profile")}`,
@@ -36,6 +35,8 @@ async function main() {
     ], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
     const closed = new Promise(resolve => child.once("close", resolve));
     const lines = readline.createInterface({ input: child.stderr });
+    const browserConsole = [];
+    let readingConsole = false;
     let timer;
     try {
       const result = await new Promise((resolve, reject) => {
@@ -43,17 +44,38 @@ async function main() {
         child.once("error", reject);
         child.once("exit", code => reject(new Error(`Edge exited before the checks finished (${code}).`)));
         lines.on("line", line => {
-          const success = line.match(/G215_PASS (\{.*\})", source:/);
-          const failure = line.match(/G215_FAIL (.*)", source:/);
-          if (success) {
-            resolve(JSON.parse(success[1]));
+          if (/^\[\d+:\d+:/.test(line)) {
+            readingConsole = /:CONSOLE:\d+\]/.test(line);
           }
-          if (failure) {
-            reject(new Error(failure[1]));
+          if (readingConsole) {
+            browserConsole.push(line);
+          }
+          if (/:CONSOLE:\d+\] "Uncaught\b/.test(line)) {
+            reject(new Error("Uncaught JavaScript error in Edge."));
+            return;
+          }
+          const report = line.match(/:CONSOLE:\d+\] "G215_(PASS|FAIL) (\{.*\})", source:/);
+          if (!report) {
+            return;
+          }
+          try {
+            const payload = JSON.parse(report[2]);
+            if (report[1] === "FAIL") {
+              reject(new Error(payload.stack || payload.message));
+            } else {
+              resolve(payload);
+            }
+          } catch (error) {
+            reject(error);
           }
         });
       });
       console.log(JSON.stringify(result, null, 2));
+    } catch (error) {
+      if (browserConsole.length) {
+        console.error(browserConsole.join("\n"));
+      }
+      throw error;
     } finally {
       clearTimeout(timer);
       lines.close();
