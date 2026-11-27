@@ -22,7 +22,7 @@ async function main() {
       fs.copyFileSync(path.join(root, filename), path.join(temp, filename));
     }
     const page = fs.readFileSync(path.join(root, "index.html"), "utf8");
-    const fixture = fs.readFileSync(path.join(__dirname, "fixtures", "demo.txt"), "utf8").replaceAll("\r\n", "\n");
+    const fixture = fs.readFileSync(path.join(__dirname, "fixtures", "demo.txt"), "utf8");
     const cases = fs.readFileSync(path.join(__dirname, "browser-cases.js"), "utf8");
     fs.writeFileSync(path.join(temp, "index.html"), page.replace("</head>", '<script defer src="browser-cases.js"></script>\n</head>'));
     fs.writeFileSync(path.join(temp, "browser-cases.js"), `globalThis.g215Fixture = ${JSON.stringify(fixture)};\n${cases}`);
