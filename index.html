@@ -19,8 +19,17 @@
 
     <section aria-labelledby="import-title">
       <h2 id="import-title">Nhập tệp</h2>
-      <label for="files">Chọn một hoặc nhiều tệp giả lập</label>
-      <input id="files" type="file" multiple autocomplete="off" aria-describedby="limits">
+      <div class="fields import-fields">
+        <div>
+          <label for="files">Chọn một hoặc nhiều tệp giả lập</label>
+          <input id="files" type="file" multiple autocomplete="off" aria-describedby="limits">
+        </div>
+        <div>
+          <label for="directory">Chọn thư mục chứa tệp giả lập</label>
+          <input id="directory" type="file" webkitdirectory multiple autocomplete="off" aria-describedby="directory-hint limits">
+        </div>
+      </div>
+      <p id="directory-hint" class="hint">Khi chọn thư mục, mọi tệp được trình duyệt cung cấp trong thư mục và các thư mục con đều được nhập dưới dạng UTF-8.</p>
       <p id="limits" class="hint"></p>
       <div id="import-progress" hidden>
         <label for="progress">Tiến độ nhập</label>

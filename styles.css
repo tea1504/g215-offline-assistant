@@ -87,6 +87,10 @@ fieldset:disabled button {
   margin-bottom: .5rem;
 }
 
+.import-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
 .fields input, .fields select {
   box-sizing: border-box;
   width: 100%;

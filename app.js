@@ -2,6 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const filesInput = byId("files");
+const directoryInput = byId("directory");
 const importProgress = byId("import-progress");
 const progress = byId("progress");
 const percent = byId("percent");
@@ -63,7 +64,9 @@ function showDataset() {
     item.textContent = `${file.label} · ${file.encoding} · ${file.lineCount} dòng`;
     datasetFiles.append(item);
 
-    const option = new Option(file.label, file.fileId);
+    const option = document.createElement("option");
+    option.textContent = file.label;
+    option.value = file.fileId;
     option.disabled = file.lineCount === 0;
     fileSelect.append(option);
   }
@@ -146,6 +149,7 @@ function clearSession() {
   cancelImport();
   clearLookup();
   filesInput.value = "";
+  directoryInput.value = "";
   importStatus.textContent = "";
   dataset = null;
   datasetVersion = 0;
@@ -157,13 +161,17 @@ byId("limits").textContent =
   `Tối đa ${limits.files} tệp, ${limits.fileBytes / 1024 ** 2} MiB mỗi tệp, ` +
   `${limits.datasetBytes / 1024 ** 2} MiB và ${limits.datasetLines.toLocaleString("vi-VN")} dòng mỗi lần nhập. ` +
   `Mỗi dòng tối đa ${limits.lineBytes / 1024} KiB.`;
-filesInput.addEventListener("change", () => {
-  const files = Array.from(filesInput.files);
-  filesInput.value = "";
+function importSelection(event) {
+  const input = event.currentTarget;
+  const files = Array.from(input.files);
+  input.value = "";
   if (files.length > 0) {
     void importFiles(files);
   }
-});
+}
+
+filesInput.addEventListener("change", importSelection);
+directoryInput.addEventListener("change", importSelection);
 byId("cancel-import").addEventListener("click", () => {
   cancelImport();
   importStatus.textContent = "Đã hủy lần nhập.";
