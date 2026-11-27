@@ -3,7 +3,9 @@
 const byId = id => document.getElementById(id);
 const filesInput = byId("files");
 const directoryInput = byId("directory");
+const clearSessionButton = byId("clear-session");
 const importProgress = byId("import-progress");
+const cancelImportButton = byId("cancel-import");
 const progress = byId("progress");
 const percent = byId("percent");
 const importStatus = byId("import-status");
@@ -17,6 +19,7 @@ const lookupStatus = byId("lookup-status");
 const evidence = byId("evidence");
 const evidenceLocation = byId("evidence-location");
 const evidenceText = byId("evidence-text");
+const lineFormat = new Intl.NumberFormat("vi-VN");
 
 let dataset = null;
 let datasetVersion = 0;
@@ -29,16 +32,27 @@ function showProgress(fraction) {
 }
 
 function cancelImport() {
-  currentImport?.abort();
+  const task = currentImport;
   currentImport = null;
+  task?.controller.abort();
+  if (document.activeElement === cancelImportButton) {
+    task?.input.focus();
+  }
   importProgress.hidden = true;
   showProgress(0);
 }
 
-function clearLookup(message = "") {
+function hideLookupCancel(focusTarget) {
+  if (document.activeElement === cancelLookupButton) {
+    focusTarget.focus();
+  }
+  cancelLookupButton.hidden = true;
+}
+
+function clearLookup(message = "", focusTarget = lineInput) {
   currentLookup?.abort();
   currentLookup = null;
-  cancelLookupButton.hidden = true;
+  hideLookupCancel(focusTarget);
   lookupStatus.textContent = message;
   evidence.hidden = true;
   evidenceLocation.textContent = "";
@@ -55,13 +69,13 @@ function updateLineInput() {
 function showDataset() {
   const files = dataset?.files ?? [];
   datasetStatus.textContent = dataset
-    ? `Phiên bản ${dataset.datasetVersion} · ${files.length} tệp · ${dataset.lineCount} dòng · 0 dòng bỏ qua.`
+    ? `Phiên bản ${dataset.datasetVersion} · ${files.length} tệp · ${lineFormat.format(dataset.lineCount)} dòng · 0 dòng bỏ qua.`
     : "Chưa có bộ dữ liệu.";
   datasetFiles.replaceChildren();
   fileSelect.replaceChildren();
   for (const file of files) {
     const item = document.createElement("li");
-    item.textContent = `${file.label} · ${file.encoding} · ${file.lineCount} dòng`;
+    item.textContent = `${file.label} · ${file.encoding} · ${lineFormat.format(file.lineCount)} dòng`;
     datasetFiles.append(item);
 
     const option = document.createElement("option");
@@ -72,26 +86,30 @@ function showDataset() {
   }
   fileSelect.selectedIndex = files.findIndex(file => file.lineCount > 0);
   datasetFiles.hidden = files.length === 0;
+  // Sau khi nhập thành công bộ mới, danh sách cuộn về mục #1.
+  datasetFiles.scrollTop = 0;
   updateLineInput();
 }
 
-async function importFiles(files) {
+async function importFiles(files, input) {
   cancelImport();
-  const task = new AbortController();
+  const controller = new AbortController();
+  const task = { controller, input };
   currentImport = task;
   importProgress.hidden = false;
   importStatus.textContent = "Đang lập chỉ mục dòng…";
   try {
-    const candidate = await G215Data.buildDataset(files, task.signal, fraction => {
+    const candidate = await G215Data.buildDataset(files, controller.signal, fraction => {
       if (currentImport === task) {
         showProgress(fraction);
       }
     });
-    if (currentImport !== task || task.signal.aborted) {
+    // A replacement or session clear can supersede an in-flight read.
+    if (currentImport !== task || controller.signal.aborted) {
       return;
     }
 
-    clearLookup();
+    clearLookup("", input);
     datasetVersion += 1;
     dataset = { ...candidate, datasetVersion };
     showDataset();
@@ -140,14 +158,14 @@ async function lookupLine(event) {
   } finally {
     if (currentLookup === task) {
       currentLookup = null;
-      cancelLookupButton.hidden = true;
+      hideLookupCancel(lineInput);
     }
   }
 }
 
 function clearSession() {
   cancelImport();
-  clearLookup();
+  clearLookup("", clearSessionButton);
   filesInput.value = "";
   directoryInput.value = "";
   importStatus.textContent = "";
@@ -159,20 +177,34 @@ function clearSession() {
 const { limits } = G215Data;
 byId("limits").textContent =
   `Tối đa ${limits.files} tệp, ${limits.fileBytes / 1024 ** 2} MiB mỗi tệp, ` +
-  `${limits.datasetBytes / 1024 ** 2} MiB và ${limits.datasetLines.toLocaleString("vi-VN")} dòng mỗi lần nhập. ` +
+  `${limits.datasetBytes / 1024 ** 2} MiB và ${lineFormat.format(limits.datasetLines)} dòng mỗi lần nhập. ` +
   `Mỗi dòng tối đa ${limits.lineBytes / 1024} KiB.`;
 function importSelection(event) {
   const input = event.currentTarget;
   const files = Array.from(input.files);
   input.value = "";
-  if (files.length > 0) {
-    void importFiles(files);
+  if (files.length === 0) {
+    importStatus.textContent = currentImport
+      ? "Không có tệp nào được chọn. Lần nhập đang chạy vẫn tiếp tục."
+      : "Không có tệp nào được chọn.";
+    return;
   }
+  if (input === directoryInput && files.length <= limits.files) {
+    files.sort((first, second) => {
+      const firstPath = first.webkitRelativePath || first.name;
+      const secondPath = second.webkitRelativePath || second.name;
+      if (firstPath === secondPath) {
+        return 0;
+      }
+      return firstPath < secondPath ? -1 : 1;
+    });
+  }
+  void importFiles(files, input);
 }
 
 filesInput.addEventListener("change", importSelection);
 directoryInput.addEventListener("change", importSelection);
-byId("cancel-import").addEventListener("click", () => {
+cancelImportButton.addEventListener("click", () => {
   cancelImport();
   importStatus.textContent = "Đã hủy lần nhập.";
 });
@@ -182,7 +214,7 @@ fileSelect.addEventListener("change", () => {
 });
 byId("lookup").addEventListener("submit", lookupLine);
 cancelLookupButton.addEventListener("click", () => clearLookup("Đã hủy tra cứu."));
-byId("clear-session").addEventListener("click", () => {
+clearSessionButton.addEventListener("click", () => {
   clearSession();
   importStatus.textContent = "Đã xóa dữ liệu phiên.";
 });

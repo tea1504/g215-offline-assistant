@@ -44,6 +44,7 @@ const G215Data = (() => {
       }
       const offsetInBlock = lineCount % offsetsPerBlock;
       if (offsetInBlock === 0) {
+        // Allocate a block only when its first line is indexed.
         lineOffsets.push(new Uint32Array(offsetsPerBlock));
       }
       lineOffsets.at(-1)[offsetInBlock] = offset;
@@ -128,6 +129,7 @@ const G215Data = (() => {
     const startByte = lineOffset(indexed, line - 1);
     const endByte = line < indexed.lineCount ? lineOffset(indexed, line) : indexed.file.size;
     const bytes = await readBytes(indexed.file, startByte, endByte, signal);
+    // Only a BOM at the beginning of the file is omitted from the displayed line.
     const decoder = new TextDecoder(indexed.encoding, { fatal: true, ignoreBOM: startByte !== 0 });
     return {
       fileId: indexed.fileId,
