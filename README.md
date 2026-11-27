@@ -4,7 +4,7 @@
 
 Xem [báo cáo triển khai bước 00](docs/bao-cao-buoc-00.md) để đối chiếu kết quả kiểm thử và các mục còn chờ xác nhận ở Mốc 0.
 
-Mở `index.html` trực tiếp trong Microsoft Edge bằng Ctrl+O. Trong **Nhập tệp**, chọn `tests/fixtures/demo.txt`. Sau khi nhập xong, chọn **#1 demo.txt**, nhập dòng **4** và bấm **Đọc dòng**. Kết quả là `SET DEMO_COL_A = 2 WHERE DEMO_ID = 9` với hai khoảng trắng ở đầu dòng và vị trí byte `[153, 192)` trong bản LF của tệp mẫu.
+Mở `index.html` trực tiếp trong Microsoft Edge bằng Ctrl+O. Trong **Nhập tệp**, chọn `tests/fixtures/demo.txt`. Sau khi nhập xong, chọn **#1 demo.txt**, nhập dòng **4** và bấm **Đọc dòng**. Kết quả là `SET DEMO_COL_A = 2 WHERE DEMO_ID = 9` với hai khoảng trắng ở đầu dòng và vị trí byte `[153, 192)` trong tệp mẫu 326 byte. Quy tắc `.gitattributes` giữ LF cho fixture này khi checkout trên Windows.
 
 | Thao tác | Hành vi |
 |---|---|
@@ -39,7 +39,7 @@ Mở `index.html` trực tiếp trong Microsoft Edge bằng Ctrl+O. Trong **Nh�
 
 Mỗi vị trí dòng dùng một số 32 bit trong các khối 4.096 mục. Kể cả phần còn trống cuối khối của 16 tệp, chỉ mục chiếm dưới 1,4 MiB mỗi bộ và dưới 2,8 MiB khi giữ đồng thời bộ đang dùng và bộ đang nhập. Các mức này áp dụng cho chỉ mục vị trí dòng. Bộ nhớ của tiến trình trình duyệt còn gồm bộ đệm đọc, chuỗi giải mã và bộ nhớ do trình duyệt quản lý.
 
-Phép đo trên Windows, AMD Ryzen 5 3500U, khoảng 13,9 GiB RAM và Edge 158.0.4370.33 chạy headless. Hai tệp giả lập 16 MiB với tổng cộng 300.000 dòng nhập trong 611 ms, lượt tra đồng thời trên bộ cũ phản hồi trong 12 ms và giao diện xác nhận hủy trong 0,7 ms ở ca đọc đang chờ. Có 39 lần gọi `requestAnimationFrame` trong khi nhập, khoảng cách lớn nhất là 67 ms. Đỉnh tăng JS heap lấy mẫu trong lần nhập này là khoảng 36,4 MiB, gồm cấp phát tạm thời. Giới hạn hiện tại dựa trên lần thử ở máy này và cần xác nhận lại trên máy nghiệp vụ ở Mốc 0.
+Xem [bảng số đo trong báo cáo bước 00](docs/bao-cao-buoc-00.md#phép-đo-kiểm-tra-lại) để đối chiếu cấu hình thử, kết quả và phạm vi của từng chỉ số.
 
 ## Kiểm thử
 
@@ -54,4 +54,4 @@ Bộ kiểm thử đối chiếu sáu dòng mẫu, vị trí byte, tệp trùng 
 | 5 | `[192, 261)` | Dòng có tiếng Việt và tiếng Nhật |
 | 6 | `[261, 326)` | Chuỗi giống HTML được hiển thị nguyên văn |
 
-Nguồn yêu cầu gồm mục 2, Giai đoạn 00 và Mốc 0 của [Kế hoạch triển khai trợ lý G215 ngoại tuyến](https://chatgpt.com/library?file_id=libfile_59123f057bb8819188bac8630182481b&account_id=personal).
+Nguồn yêu cầu gồm mục 2, Giai đoạn 00 và Mốc 0 của [Kế hoạch triển khai trợ lý G215 ngoại tuyến](K%E1%BA%BF%20ho%E1%BA%A1ch%20tri%E1%BB%83n%20khai%20tr%E1%BB%A3%20l%C3%BD%20G215%20ngo%E1%BA%A1i%20tuy%E1%BA%BFn.md).
