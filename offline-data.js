@@ -2,17 +2,21 @@
 
 const G215Data = (() => {
   const limits = Object.freeze({
-    files: 16,
-    fileBytes: 16 * 1024 * 1024,
-    datasetBytes: 32 * 1024 * 1024,
-    lineBytes: 16 * 1024,
-    datasetLines: 300_000
+    files: 128,
+    fileBytes: 32 * 1024 * 1024,
+    datasetBytes: 96 * 1024 * 1024,
+    lineBytes: 64 * 1024,
+    datasetLines: 1_000_000
   });
   const chunkBytes = 64 * 1024;
   const offsetsPerBlock = 4096;
   const encoding = "UTF-8";
 
   class ImportError extends Error {}
+
+  function fileDisplayName(file) {
+    return file.webkitRelativePath || file.name;
+  }
 
   async function nextTurn(signal) {
     signal.throwIfAborted();
@@ -28,7 +32,7 @@ const G215Data = (() => {
   }
 
   async function buildFileIndex(file, ordinal, availableLines, signal, onBytes) {
-    const label = `#${ordinal} ${file.name}`;
+    const label = `#${ordinal} ${fileDisplayName(file)}`;
     const decoder = new TextDecoder(encoding, { fatal: true });
     const lineOffsets = [];
     let lineCount = 0;
@@ -36,7 +40,7 @@ const G215Data = (() => {
 
     function appendLineStart(offset) {
       if (lineCount >= availableLines) {
-        throw new ImportError(`Vượt giới hạn ${limits.datasetLines} dòng cho mỗi bộ dữ liệu.`);
+        throw new ImportError(`Vượt giới hạn ${limits.datasetLines.toLocaleString("vi-VN")} dòng cho mỗi bộ dữ liệu.`);
       }
       const offsetInBlock = lineCount % offsetsPerBlock;
       if (offsetInBlock === 0) {
@@ -90,7 +94,7 @@ const G215Data = (() => {
     const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
     const tooLarge = files.find(file => file.size > limits.fileBytes);
     if (tooLarge) {
-      throw new ImportError(`${tooLarge.name} vượt giới hạn ${limits.fileBytes / 1024 ** 2} MiB mỗi tệp.`);
+      throw new ImportError(`${fileDisplayName(tooLarge)} vượt giới hạn ${limits.fileBytes / 1024 ** 2} MiB mỗi tệp.`);
     }
     if (totalBytes > limits.datasetBytes) {
       throw new ImportError(`Tổng kích thước vượt ${limits.datasetBytes / 1024 ** 2} MiB.`);
